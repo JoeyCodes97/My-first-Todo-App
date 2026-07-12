@@ -1,0 +1,83 @@
+{% extends 'tasks/base.html' %}
+
+{% block content %}
+
+
+
+<div class="max-w-xl mx-auto p-4">
+
+    <h1 class="mb-12 text-4xl">My Todo List</h1>
+
+    <form method="POST" class="flex flex-col mx-auto">
+        {% csrf_token %}
+        
+        {#{{forms.as_p}}#}
+        <div class="flex flex-row grow mb-1">
+            {{ forms.title }}
+                <button type="submit" class="bg-blue-400 text-white font-normal py-2 px-4 rounded ml-1">
+                    {% if forms.instance.pk %}Save{% else %}Create{% endif %}
+                </button>
+        </div>
+
+        <div>
+            {{forms.completed}}
+        </div>
+          
+    </form>
+
+    {# 1. Display the task details #}
+    
+        {% for task in tasks %}
+    {# This main wrapper makes everything inside it a row #}
+    <div class="flex flex-row items-center justify-between p-4 border-b mt-5">
+        
+        {# LEFT SIDE: Task Text #}
+        <div class="{% if task.completed %}line-through text-gray-500{% endif %}">
+            <div class="font-bold">{{ task.title }}</div>
+        </div>
+
+        {# RIGHT SIDE: Buttons #}
+        <div class="flex flex-row gap-2">
+            <a href="{% url 'tasks:toggle_completed' task.id %}">
+                {% if task.completed %}
+                    {# Icon for "Mark Incomplete" (e.g., an X) #}
+                    <i class="fa-solid fa-x"></i>
+                {% else %}
+                    {# Icon for "Mark Complete" (e.g., a Checkmark) #}
+                    <i class="fa-solid fa-check"></i>
+                {% endif %}
+            </a>
+            {# Edit #}
+            <a href="{% url 'tasks:update_task' task.id %}">
+                <i class="fas fa-edit"></i>
+            </a>
+
+            {# Delete #}
+            <a href="{% url 'tasks:delete_task' task.id %}">
+                <i class="fas fa-trash"></i>
+            </a>
+        </div> 
+        
+    </div>
+{% endfor %}
+
+    
+        
+</div> 
+
+{% endblock content %}
+
+      
+
+
+{#
+
+    url- Django, make a URL for me
+
+    tasks:update_task- find the function named update_task in the views
+
+    task.id- use this task's ID number in the URL so Django knows which task
+
+    Edit / delete = the visible text the user clicks on
+
+#}
